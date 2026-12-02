@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Design tokens (see CLAUDE.md → Design system).
+ * Brand colours are fixed by the spec; shadcn's semantic variables map onto them.
+ * Light theme only: the shop asked for a simple, familiar look.
+ */
+:root {
+  /* Brand */
+  --brand-green: #1f6f43; /* primary: trust, freshness */
+  --brand-green-dark: #175634;
+  --brand-saffron: #e8a317; /* accent: offers, highlights (use dark text on it) */
+  --brand-whatsapp: #25d366; /* ONLY for WhatsApp actions */
+  --brand-whatsapp-ink: #0b3d20; /* text/icon on WhatsApp green (white fails AA) */
+
+  /* Surfaces & text */
+  --background: #faf7f2; /* warm off-white */
+  --foreground: #1e1e1e;
+  --card: #ffffff;
+  --card-foreground: #1e1e1e;
+  --popover: #ffffff;
+  --popover-foreground: #1e1e1e;
+  --muted: #f1ece3;
+  --muted-foreground: #5f5f5f;
+
+  /* shadcn semantics */
+  --primary: var(--brand-green);
+  --primary-foreground: #ffffff;
+  --secondary: #e7f1eb; /* light green tint */
+  --secondary-foreground: #14482c;
+  --accent: #e7f1eb; /* shadcn hover surface, NOT the saffron brand accent */
+  --accent-foreground: #14482c;
+  --destructive: #c0392b;
+  --border: #e3ddd2;
+  --input: #cfc8bb;
+  --ring: var(--brand-green);
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand: var(--brand-green);
+  --color-brand-dark: var(--brand-green-dark);
+  --color-saffron: var(--brand-saffron);
+  --color-whatsapp: var(--brand-whatsapp);
+  --color-whatsapp-ink: var(--brand-whatsapp-ink);
+
+  /* Inter for Latin, Noto Sans Gujarati picks up Gujarati glyphs. */
+  --font-sans: var(--font-inter), var(--font-gujarati), system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+
+  --shadow-card:
+    0 1px 2px rgb(30 30 30 / 0.04), 0 4px 12px rgb(30 30 30 / 0.06);
+
+  /* Height of the mobile bottom nav, without the safe-area inset. */
+  --spacing-bottom-nav: 4.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    /* Respect system font scaling: all sizes are rem-based from 16px. */
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    line-height: 1.5;
+  }
+  /* Gujarati: taller line-height, never letter-spaced. */
+  :lang(gu) body {
+    line-height: 1.65;
+  }
+  :lang(gu) * {
+    letter-spacing: normal !important;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  /* Clearly visible keyboard focus everywhere. */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

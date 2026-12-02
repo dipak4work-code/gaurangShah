@@ -1,0 +1,160 @@
+import type { Metadata } from "next";
+import { ArrowRightIcon } from "lucide-react";
+import Image from "next/image";
+import { getLocale, getTranslations } from "next-intl/server";
+
+import { toCardProduct } from "@/components/catalog/card-data";
+import { CategoryGrid } from "@/components/catalog/category-grid";
+import { ProductCard } from "@/components/catalog/product-card";
+import { SearchForm } from "@/components/catalog/search-form";
+import { OfferCard, offerHref } from "@/components/offers/offer-card";
+import { ShopInfo, ShopMap } from "@/components/shop/shop-info";
+import { Link } from "@/i18n/navigation";
+import { getAllProducts, getCategories } from "@/lib/data/catalog";
+import { getCurrentOffers } from "@/lib/data/offers";
+import { getShopSettings } from "@/lib/data/shop-settings";
+import banner from "@/public/brand/banner.png";
+import { seo } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
+import { siteBase } from "@/lib/seo";
+import { storeJsonLd } from "@/lib/structured-data";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata");
+  return seo({ path: "/", description: t("description") });
+}
+
+function SectionHeading({
+  id,
+  title,
+  href,
+  linkLabel,
+}: {
+  id: string;
+  title: string;
+  href?: string;
+  linkLabel?: string;
+}) {
+  return (
+    <div className="mb-3 flex items-end justify-between gap-2">
+      <h2 id={id} className="text-xl font-bold">
+        {title}
+      </h2>
+      {href && (
+        <Link
+          href={href}
+          className="inline-flex min-h-11 items-center gap-1 font-semibold text-brand underline-offset-4 hover:underline"
+        >
+          {linkLabel}
+          <ArrowRightIcon aria-hidden className="size-4" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+export default async function HomePage() {
+  const [locale, t, shop, categories, products, offers] = await Promise.all([
+    getLocale(),
+    getTranslations("Home"),
+    getShopSettings(),
+    getCategories(),
+    getAllProducts(),
+    getCurrentOffers(),
+  ]);
+  const featured = products
+    .filter((p) => p.isFeatured)
+    .map((p) => toCardProduct(p, locale, categories));
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-8 px-4 pt-5 pb-8">
+      <JsonLd data={storeJsonLd(shop, locale, `${siteBase()}/${locale}`)} />
+      <header className="space-y-3">
+        {/* Shop's logo banner (Gujarati artwork) – the h1 carries the same text for screen readers and search. */}
+        <div className="overflow-hidden rounded-2xl bg-white shadow-card">
+          <Image
+            src={banner}
+            alt=""
+            priority
+            sizes="(min-width: 1152px) 1120px, 100vw"
+            className="h-auto w-full"
+          />
+        </div>
+        <h1 className="sr-only">
+          {t("welcome", { shopName: shop.shopName[locale] })}
+        </h1>
+        <p className="text-muted-foreground">{t("tagline")}</p>
+      </header>
+
+      {offers.length > 0 && (
+        <section aria-labelledby="offers-heading">
+          <SectionHeading
+            id="offers-heading"
+            title={t("offersHeading")}
+            href="/offers"
+            linkLabel={t("seeAll")}
+          />
+          {/* Scroll-snap carousel: the next banner peeks in, no autoplay. */}
+          <ul className="-mx-4 flex snap-x snap-mandatory [scrollbar-width:thin] gap-3 overflow-x-auto px-4 pb-2">
+            {offers.map((offer, i) => (
+              <li
+                key={offer.id}
+                className={
+                  offers.length > 1
+                    ? "w-[85%] shrink-0 snap-start md:w-[calc(50%-0.375rem)]"
+                    : "w-full shrink-0"
+                }
+              >
+                <OfferCard
+                  offer={offer}
+                  href={offerHref(offer, products, categories)}
+                  locale={locale}
+                  priority={i === 0}
+                  className="h-full"
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <SearchForm />
+
+      <section aria-labelledby="categories-heading">
+        <SectionHeading
+          id="categories-heading"
+          title={t("categoriesHeading")}
+          href="/products"
+          linkLabel={t("seeAll")}
+        />
+        <CategoryGrid categories={categories} locale={locale} />
+      </section>
+
+      {featured.length > 0 && (
+        <section aria-labelledby="featured-heading">
+          <SectionHeading id="featured-heading" title={t("featuredHeading")} />
+          <ul className="-mx-4 flex snap-x [scrollbar-width:thin] gap-3 overflow-x-auto px-4 pb-2">
+            {featured.map((p) => (
+              <li key={p.id} className="w-[46%] shrink-0 snap-start sm:w-56">
+                <ProductCard product={p} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section
+        aria-labelledby="visit-heading"
+        className="grid gap-4 md:grid-cols-2"
+      >
+        <div>
+          <SectionHeading id="visit-heading" title={t("visitHeading")} />
+          <ShopInfo shop={shop} locale={locale} />
+        </div>
+        <div className="md:pt-14">
+          <ShopMap shop={shop} locale={locale} />
+        </div>
+      </section>
+    </div>
+  );
+}
