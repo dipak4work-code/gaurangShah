@@ -194,3 +194,14 @@ test.describe("layout", () => {
     });
   }
 });
+
+test("category tiles on the Categories page open that category", async ({
+  page,
+}) => {
+  await page.goto("/en/categories");
+  await page.getByRole("link", { name: "Cattle Feed" }).first().click();
+  await expect(page).toHaveURL(/\/en\/categories\/cattle-feed$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Cattle Feed",
+  );
+});

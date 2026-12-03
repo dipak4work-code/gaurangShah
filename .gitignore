@@ -56,3 +56,5 @@ supabase/.temp/
 /docs/*.docx
 /docs/client-images/
 /docs/product_catalog.csv
+
+.vercel
