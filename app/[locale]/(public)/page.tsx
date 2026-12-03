@@ -132,10 +132,16 @@ export default async function HomePage() {
 
       {featured.length > 0 && (
         <section aria-labelledby="featured-heading">
-          <SectionHeading id="featured-heading" title={t("featuredHeading")} />
-          <ul className="-mx-4 flex snap-x [scrollbar-width:thin] gap-3 overflow-x-auto px-4 pb-2">
+          <SectionHeading
+            id="featured-heading"
+            title={t("featuredHeading")}
+            href="/products"
+            linkLabel={t("seeAll")}
+          />
+          {/* A wrapping grid, not a sideways scroller: every item is visible without scrolling. */}
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
             {featured.map((p) => (
-              <li key={p.id} className="w-[46%] shrink-0 snap-start sm:w-56">
+              <li key={p.id}>
                 <ProductCard product={p} />
               </li>
             ))}
