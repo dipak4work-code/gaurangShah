@@ -140,7 +140,7 @@ export default async function HomePage() {
             linkLabel={t("seeAll")}
           />
           {/* A wrapping grid, not a sideways scroller: every item is visible without scrolling. */}
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
             {featured.map((p) => (
               <li key={p.id}>
                 <ProductCard product={p} />
