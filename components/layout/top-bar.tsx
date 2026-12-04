@@ -16,7 +16,7 @@ export async function TopBar() {
   const { shopName, logoUrl } = await getShopSettings();
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-card">
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-card/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
         <Link
           href="/"

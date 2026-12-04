@@ -37,7 +37,10 @@ function SectionHeading({
 }) {
   return (
     <div className="mb-3 flex items-end justify-between gap-2">
-      <h2 id={id} className="text-xl font-bold">
+      <h2
+        id={id}
+        className="relative pl-3 text-xl font-bold before:absolute before:top-1/2 before:left-0 before:h-5 before:w-1 before:-translate-y-1/2 before:rounded-full before:bg-saffron"
+      >
         {title}
       </h2>
       {href && (
@@ -69,21 +72,19 @@ export default async function HomePage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 pt-5 pb-8">
       <JsonLd data={storeJsonLd(shop, locale, `${siteBase()}/${locale}`)} />
-      <header className="space-y-3">
-        {/* Shop's logo banner (Gujarati artwork) – the h1 carries the same text for screen readers and search. */}
-        <div className="overflow-hidden rounded-2xl bg-white shadow-card">
-          <Image
-            src={banner}
-            alt=""
-            priority
-            sizes="(min-width: 1152px) 1120px, 100vw"
-            className="h-auto w-full"
-          />
-        </div>
+      <header className="space-y-2 text-center">
+        {/* Shop logo banner (Gujarati artwork). Multiply blend drops its white backdrop so it sits on the page colour instead of looking like a second header; the h1 carries the same text for screen readers and search. */}
+        <Image
+          src={banner}
+          alt=""
+          priority
+          sizes="(min-width: 1152px) 1120px, 100vw"
+          className="mx-auto h-auto w-full max-w-4xl mix-blend-multiply"
+        />
         <h1 className="sr-only">
           {t("welcome", { shopName: shop.shopName[locale] })}
         </h1>
-        <p className="text-muted-foreground">{t("tagline")}</p>
+        <p className="text-lg text-muted-foreground">{t("tagline")}</p>
       </header>
 
       {offers.length > 0 && (
@@ -139,7 +140,7 @@ export default async function HomePage() {
             linkLabel={t("seeAll")}
           />
           {/* A wrapping grid, not a sideways scroller: every item is visible without scrolling. */}
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
             {featured.map((p) => (
               <li key={p.id}>
                 <ProductCard product={p} />
