@@ -95,17 +95,10 @@ export default async function HomePage() {
             href="/offers"
             linkLabel={t("seeAll")}
           />
-          {/* Scroll-snap carousel: the next banner peeks in, no autoplay. */}
-          <ul className="-mx-4 flex snap-x snap-mandatory [scrollbar-width:thin] gap-3 overflow-x-auto px-4 pb-2">
-            {offers.map((offer, i) => (
-              <li
-                key={offer.id}
-                className={
-                  offers.length > 1
-                    ? "w-[85%] shrink-0 snap-start md:w-[calc(50%-0.375rem)]"
-                    : "w-full shrink-0"
-                }
-              >
+          {/* Compact grid (up to 3 offers; "See all" has the rest): no sideways scrolling, and each card stays small. */}
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {offers.slice(0, 3).map((offer, i) => (
+              <li key={offer.id}>
                 <OfferCard
                   offer={offer}
                   href={offerHref(offer, products, categories)}
