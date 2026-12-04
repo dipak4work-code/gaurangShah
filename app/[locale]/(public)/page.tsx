@@ -12,6 +12,7 @@ import { ShopInfo, ShopMap } from "@/components/shop/shop-info";
 import { Link } from "@/i18n/navigation";
 import { getAllProducts, getCategories } from "@/lib/data/catalog";
 import { getCurrentOffers } from "@/lib/data/offers";
+import { cn } from "@/lib/utils";
 import { getShopSettings } from "@/lib/data/shop-settings";
 import banner from "@/public/brand/banner.png";
 import { seo } from "@/lib/seo";
@@ -65,6 +66,7 @@ export default async function HomePage() {
     getAllProducts(),
     getCurrentOffers(),
   ]);
+  const shownOffers = offers.slice(0, 3);
   const featured = products
     .filter((p) => p.isFeatured)
     .map((p) => toCardProduct(p, locale, categories));
@@ -96,14 +98,21 @@ export default async function HomePage() {
             linkLabel={t("seeAll")}
           />
           {/* Compact grid (up to 3 offers; "See all" has the rest): no sideways scrolling, and each card stays small. */}
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {offers.slice(0, 3).map((offer, i) => (
+          <ul
+            className={cn(
+              "grid gap-3",
+              shownOffers.length === 2 && "sm:grid-cols-2",
+              shownOffers.length >= 3 && "sm:grid-cols-2 lg:grid-cols-3",
+            )}
+          >
+            {shownOffers.map((offer, i) => (
               <li key={offer.id}>
                 <OfferCard
                   offer={offer}
                   href={offerHref(offer, products, categories)}
                   locale={locale}
                   priority={i === 0}
+                  wide={shownOffers.length === 1}
                   className="h-full"
                 />
               </li>

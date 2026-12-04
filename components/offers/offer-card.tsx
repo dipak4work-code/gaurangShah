@@ -31,12 +31,15 @@ export async function OfferCard({
   href,
   locale,
   priority = false,
+  wide = false,
   className,
 }: {
   offer: Offer;
   href: string | null;
   locale: string;
   priority?: boolean;
+  /** On md+ lay the card out horizontally (image left, text right) – for a lone offer. */
+  wide?: boolean;
   className?: string;
 }) {
   const t = await getTranslations("Offers");
@@ -47,22 +50,36 @@ export async function OfferCard({
   const body = (
     <>
       {offer.imageUrl ? (
-        <Image
-          src={offer.imageUrl}
-          alt=""
-          width={1200}
-          height={600}
-          sizes="(min-width: 768px) 50vw, 90vw"
-          priority={priority}
-          className="h-auto w-full"
-        />
+        <div className={cn(wide && "md:w-1/2 md:shrink-0")}>
+          <Image
+            src={offer.imageUrl}
+            alt=""
+            width={1200}
+            height={600}
+            sizes="(min-width: 768px) 50vw, 90vw"
+            priority={priority}
+            className="h-auto w-full"
+          />
+        </div>
       ) : (
         <div className="flex aspect-[3/1] w-full items-center justify-center bg-gradient-to-br from-saffron to-[#f3c55a]">
           <TagIcon aria-hidden className="size-12 text-foreground/70" />
         </div>
       )}
-      <div className="space-y-1 p-4">
-        <p className="text-lg leading-snug font-bold">{title}</p>
+      <div
+        className={cn(
+          "space-y-1 p-4",
+          wide && "md:flex md:flex-1 md:flex-col md:justify-center md:p-8",
+        )}
+      >
+        <p
+          className={cn(
+            "text-lg leading-snug font-bold",
+            wide && "md:text-2xl",
+          )}
+        >
+          {title}
+        </p>
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <CalendarIcon aria-hidden className="size-4" />
           {t("validTill", { date: formatDate(offer.endDate, locale) })}
@@ -74,6 +91,7 @@ export async function OfferCard({
 
   const classes = cn(
     "block overflow-hidden rounded-2xl border-2 border-saffron/60 bg-card shadow-card",
+    wide && "md:flex",
     className,
   );
   return href ? (
