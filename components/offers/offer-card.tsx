@@ -42,19 +42,20 @@ export async function OfferCard({
   const t = await getTranslations("Offers");
   const title = pick(locale, offer.titleEn, offer.titleGu);
 
+  // The image is shown at its natural proportions (no cropping) so the whole banner
+  // artwork stays visible; 1200x600 only reserves space until it loads.
   const body = (
     <>
       {offer.imageUrl ? (
-        <div className="relative aspect-[2/1] w-full">
-          <Image
-            src={offer.imageUrl}
-            alt=""
-            fill
-            sizes="(min-width: 768px) 50vw, 90vw"
-            priority={priority}
-            className="object-cover"
-          />
-        </div>
+        <Image
+          src={offer.imageUrl}
+          alt=""
+          width={1200}
+          height={600}
+          sizes="(min-width: 768px) 50vw, 90vw"
+          priority={priority}
+          className="h-auto w-full"
+        />
       ) : (
         <div className="flex aspect-[3/1] w-full items-center justify-center bg-gradient-to-br from-saffron to-[#f3c55a]">
           <TagIcon aria-hidden className="size-12 text-foreground/70" />
